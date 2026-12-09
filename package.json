@@ -3,8 +3,7 @@
   "version": "0.0.0",
   "description": "Role-specific vendor evidence review with a public sample packet and an optional local Eve agent.",
   "license": "MIT",
-  "author": "Nainish Rai",
-  "homepage": "https://github.com/Nainish-Rai/contract-review-agent#readme",
+  "homepage": "https://github.com/AndyInFlow/vendor-risk-review#readme",
   "keywords": [
     "vendor-evidence-review",
     "third-party-risk",
@@ -15,10 +14,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nainish-Rai/contract-review-agent"
+    "url": "https://github.com/AndyInFlow/vendor-risk-review"
   },
   "bugs": {
-    "url": "https://github.com/Nainish-Rai/contract-review-agent/issues"
+    "url": "https://github.com/AndyInFlow/vendor-risk-review/issues"
   },
   "packageManager": "npm@11.13.0",
   "type": "module",

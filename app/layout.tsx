@@ -23,9 +23,6 @@ export const metadata: Metadata = {
 	},
 	description: siteDescription,
 	applicationName: siteName,
-	authors: [{ name: "Nainish Rai", url: "https://github.com/Nainish-Rai" }],
-	creator: "Nainish Rai",
-	publisher: "Nainish Rai",
 	generator: "Next.js",
 	category: "Third-party risk management",
 	keywords: [...siteKeywords],
@@ -59,7 +56,6 @@ export const metadata: Metadata = {
 		card: "summary_large_image",
 		title: `${siteName} — ${siteTagline}`,
 		description: siteShortDescription,
-		creator: "@nainishrai",
 		images: [
 			{
 				url: ogImageUrl.toString(),

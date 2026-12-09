@@ -19,7 +19,7 @@ Open [localhost:3000](http://localhost:3000). To deploy the public demo, import 
 
 Copy `.env.example` to `.env.local`, set `ENABLE_LOCAL_LIVE_REVIEW=1` and supply your own `ANTHROPIC_API_KEY`. Start the same loopback-only development command. The local **Live Eve review** section supports up to five text-based PDFs or DOCX files, 4 MB combined. Filenames and document boundaries are preserved in the agent input. Text over 120,000 characters per document is labeled as truncated, and image-only PDFs require OCR before upload.
 
-Eve streams the result through the existing AI SDK Elements renderer. Extracted document text is sent to the configured Anthropic model. Provider credentials stay server-side. Assess provider handling before using private evidence. Local operator mode is intentionally unavailable to production builds.
+Eve streams the report as plain text under the submitted role and packet. Extracted document text is sent to the configured Anthropic model. Provider credentials stay server-side. Assess provider handling before using private evidence. Local operator mode is intentionally unavailable to production builds.
 
 ## Evaluation
 
@@ -37,4 +37,4 @@ The sample is an authored fixture. It demonstrates the expected review behavior 
 
 ## Credit
 
-Adapted from [Nainish Rai’s Contract Review Agent](https://github.com/Nainish-Rai/contract-review-agent), using its Eve agent, Next.js upload extraction, and AI SDK Elements. The [MIT license](LICENSE) and original copyright notice are retained.
+Adapted from [Nainish Rai’s Contract Review Agent](https://github.com/Nainish-Rai/contract-review-agent), using its Eve agent and Next.js upload extraction. The [MIT license](LICENSE) and original copyright notice are retained.

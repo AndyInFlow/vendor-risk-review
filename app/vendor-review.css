@@ -92,6 +92,9 @@
 .vr-live { margin-top: 36px; }
 .vr-live form { display: grid; gap: 12px; margin-block: 13px; }
 .vr-live label { display: grid; gap: 3px; justify-items: start; font-size: 13px; font-weight: 650; }
+.vr-live-packet-title { font-size: 18px; font-weight: 700; }
+.vr-live-files { overflow-wrap: anywhere; }
+.vr-live-output p { margin-block: 10px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .vr-live-sources { margin-block: 12px; border: 1px solid var(--vr-border); padding: 9px; border-radius: 6px; font-size: 13px; }
 .vr-live-sources details { margin-left: 15px; }
 .vr-live-sources summary { cursor: pointer; }
