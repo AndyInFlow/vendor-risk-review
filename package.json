@@ -1,25 +1,17 @@
 {
   "name": "contract-review-agent",
   "version": "0.0.0",
-  "description": "Open-source Vercel Eve template for an AI contract review agent. Upload PDF/DOCX contracts, stream a tool-call risk review, and ship your own legal agent on Vercel.",
+  "description": "Role-specific vendor evidence review with a public sample packet and an optional local Eve agent.",
   "license": "MIT",
   "author": "Nainish Rai",
   "homepage": "https://github.com/Nainish-Rai/contract-review-agent#readme",
   "keywords": [
+    "vendor-evidence-review",
+    "third-party-risk",
+    "vendor-due-diligence",
     "vercel-eve",
-    "eve-framework",
-    "agent-template",
-    "ai-agent",
-    "ai-agents",
-    "ai-contract-review",
-    "contract-review",
-    "contract-analysis",
-    "legaltech",
-    "legal-ai",
     "nextjs",
-    "vercel",
-    "ai-sdk",
-    "open-source"
+    "ai-sdk"
   ],
   "repository": {
     "type": "git",

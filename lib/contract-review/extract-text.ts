@@ -8,14 +8,14 @@ import type { ReviewReport } from "./schema.js";
 
 export class UnsupportedContractFileError extends Error {
   constructor(readonly fileName: string) {
-    super("Upload a PDF or DOCX contract.");
+    super("Upload a PDF or DOCX evidence file.");
     this.name = "UnsupportedContractFileError";
   }
 }
 
 export class EmptyContractTextError extends Error {
   constructor(readonly fileName: string) {
-    super("No readable text was extracted. Scanned PDFs need OCR, which V1 does not include.");
+    super("No readable text was extracted. Upload a text-based PDF or DOCX.");
     this.name = "EmptyContractTextError";
   }
 }
@@ -24,6 +24,7 @@ export type ExtractedContract = {
   readonly fileName: string;
   readonly fileType: UploadedContractFileType;
   readonly text: string;
+  readonly truncated: boolean;
 };
 
 type UploadedContractFileType = Extract<ReviewReport["fileType"], "pdf" | "docx">;
@@ -36,16 +37,17 @@ export async function extractContractText(file: File): Promise<ExtractedContract
   const fileType = detectFileType(file);
   const buffer = Buffer.from(await file.arrayBuffer());
   const text = await readTextFromBuffer(buffer, fileType, file.name);
-  const normalized = normalizeText(text).slice(0, MAX_TEXT_CHARS);
+  const normalized = normalizeText(text);
 
-  if (normalized.length < 200) {
+  if (!normalized) {
     throw new EmptyContractTextError(file.name);
   }
 
   return {
     fileName: file.name,
     fileType,
-    text: normalized,
+    text: normalized.slice(0, MAX_TEXT_CHARS),
+    truncated: normalized.length > MAX_TEXT_CHARS,
   };
 }
 

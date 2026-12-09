@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -10,22 +9,8 @@ import {
 	siteShortDescription,
 	siteTagline,
 } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import "./globals.css";
-
-const sans = Geist({
-	variable: "--font-sans",
-	subsets: ["latin"],
-	weight: "variable",
-	display: "swap",
-});
-
-const mono = Geist_Mono({
-	variable: "--font-mono",
-	subsets: ["latin"],
-	weight: "variable",
-	display: "swap",
-});
+import "./vendor-review.css";
 
 const siteUrl = getSiteUrl();
 const ogImageUrl = new URL("/og.svg", siteUrl);
@@ -42,7 +27,7 @@ export const metadata: Metadata = {
 	creator: "Nainish Rai",
 	publisher: "Nainish Rai",
 	generator: "Next.js",
-	category: "Legal Technology",
+	category: "Third-party risk management",
 	keywords: [...siteKeywords],
 	referrer: "origin-when-cross-origin",
 	formatDetection: {
@@ -99,7 +84,7 @@ export const metadata: Metadata = {
 	other: {
 		"application-name": siteName,
 		"apple-mobile-web-app-title": siteName,
-		"theme-color": "#000000",
+		"theme-color": "#faf8fc",
 	},
 };
 
@@ -107,13 +92,13 @@ export const viewport: Viewport = {
 	width: "device-width",
 	initialScale: 1,
 	maximumScale: 5,
-	themeColor: "#000000",
-	colorScheme: "light dark",
+	themeColor: "#faf8fc",
+	colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
 	return (
-		<html className={cn(sans.variable, mono.variable)} lang="en">
+		<html lang="en">
 			<body className="min-h-dvh antialiased">
 				<TooltipProvider>{children}</TooltipProvider>
 			</body>
