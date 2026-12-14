@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { FileUp } from "lucide-react";
 import { useEveAgent } from "eve/react";
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -37,11 +39,11 @@ export function ContractReviewApp() {
     const form = new FormData(event.currentTarget);
     const files = form.getAll("evidence").filter((item): item is File => item instanceof File && item.name !== "");
     if (files.length === 0) {
-      setProblem("Select at least one evidence file.");
+      setProblem("Choose at least one PDF or DOCX file.");
       return;
     }
     if (files.length > maxFiles || files.reduce((sum, item) => sum + item.size, 0) > maxUploadBytes) {
-      setProblem(`Choose up to ${maxFiles} files and keep the packet under ${maxUploadLabel}.`);
+      setProblem(`Choose up to ${maxFiles} files, with a limit of ${maxUploadLabel}.`);
       return;
     }
     const role = roles.find((item) => item.id === roleId) ?? roles[0];
@@ -51,7 +53,7 @@ export function ContractReviewApp() {
       const payload: unknown = await response.json();
       if (!response.ok) {
         const error = z.object({ message: z.string() }).safeParse(payload);
-        throw new Error(error.success ? error.data.message : "The evidence packet could not be extracted.");
+        throw new Error(error.success ? error.data.message : "Could not read the uploaded files.");
       }
       const { documents } = upload.parse(payload);
       packetNumber.current += 1;
@@ -69,16 +71,21 @@ export function ContractReviewApp() {
         },
       });
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "The live review could not start.");
+      setProblem(error instanceof Error ? error.message : "Could not start the document review.");
     } finally {
       setUploading(false);
     }
   }
 
   return (
-    <section className="vr-panel vr-live" aria-labelledby="live-title">
-      <h2 id="live-title">Live Eve review</h2>
-      <p className="vr-caption">Local operator mode. Extracted text is sent to the configured Anthropic model.</p>
+    <section className="vr-panel vr-live" id="local-review" aria-labelledby="live-title">
+      <header className="vr-panel-heading">
+        <span className="vr-panel-icon"><FileUp size={19} aria-hidden="true" /></span>
+        <div>
+          <h2 id="live-title">Review your own documents</h2>
+          <p>Local mode sends text from your files to Anthropic Claude for review.</p>
+        </div>
+      </header>
       <form onSubmit={review}>
         <label>Reviewer role
           <select value={roleId} disabled={busy} onChange={(event) => {
@@ -88,24 +95,26 @@ export function ContractReviewApp() {
             {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </label>
-        <label>Evidence files · PDF or DOCX · up to {maxFiles} files · {maxUploadLabel}
-          <input name="evidence" type="file" accept=".pdf,.docx" multiple disabled={busy} />
+        <label>Evidence files
+          <input name="evidence" type="file" accept=".pdf,.docx" multiple disabled={busy} aria-describedby="upload-limits" />
         </label>
-        <button className="vr-primary" type="submit" disabled={busy}>{busy ? "Reviewing packet…" : "Review uploaded evidence"}</button>
+        <p className="vr-caption" id="upload-limits">PDF or DOCX. Up to {maxFiles} files, {maxUploadLabel}.</p>
+        <Button className="vr-primary" variant="primary" size="lg" type="submit" isDisabled={busy}
+          label={busy ? "Reviewing documents…" : "Review documents"} />
       </form>
       {problem && <p role="alert">{problem}</p>}
       {packet && (
         <section aria-labelledby="live-packet-title">
           <h3 className="vr-live-packet-title" id="live-packet-title">{packet.role} review · Packet {packet.number}</h3>
           <p className="vr-caption vr-live-files">{packet.documents.map((document) => document.fileName).join(", ")}</p>
-          <details className="vr-live-sources"><summary>Read extracted source text</summary>
+          <details className="vr-live-sources"><summary>Read text from the files</summary>
             {packet.documents.map((document, index) => (
-              <details key={index}><summary>D{index + 1} · {document.fileName}{document.truncated && " · Truncated"}</summary>
+              <details key={index}><summary>D{index + 1} · {document.fileName}{document.truncated && " · Partial text"}</summary>
                 <pre>{document.extractedText}</pre>
               </details>
             ))}
           </details>
-          {agent.error && !problem && <p role="alert">The Eve review could not complete. Check the local server and provider configuration.</p>}
+          {agent.error && !problem && <p role="alert">The review failed. Check the local server and Anthropic settings.</p>}
           <div className="vr-live-output" aria-live="polite">
             {agent.data.messages.filter((message) => message.role === "assistant").map((message) => (
               <div key={message.id}>

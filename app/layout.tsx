@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { ReviewTheme } from "@/app/_components/review-theme";
 import {
 	getSiteUrl,
 	siteDescription,
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
 	other: {
 		"application-name": siteName,
 		"apple-mobile-web-app-title": siteName,
-		"theme-color": "#faf8fc",
+		"theme-color": "#f4f6f3",
 	},
 };
 
@@ -88,15 +88,15 @@ export const viewport: Viewport = {
 	width: "device-width",
 	initialScale: 1,
 	maximumScale: 5,
-	themeColor: "#faf8fc",
+	themeColor: "#f4f6f3",
 	colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="en" data-theme="light">
 			<body className="min-h-dvh antialiased">
-				<TooltipProvider>{children}</TooltipProvider>
+				<ReviewTheme>{children}</ReviewTheme>
 			</body>
 		</html>
 	);

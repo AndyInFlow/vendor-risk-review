@@ -1,9 +1,9 @@
 export const checks = {
-  retention: { title: "Data retention & deletion", question: "Do deletion windows agree across commitments and operating practices, including backups?" },
-  subprocessors: { title: "Subprocessor oversight", question: "Does the evidence identify subprocessors and support the required notice and objection process?" },
-  audit: { title: "Customer audit rights", question: "What can the customer inspect, under what conditions, and is independent evidence available?" },
-  access: { title: "Privileged access", question: "Are MFA and access reviews in scope for privileged accounts, including exceptions?" },
-  resilience: { title: "Recovery readiness", question: "Are recovery targets documented and supported by a recent test?" },
+  retention: { title: "Data retention and deletion", question: "Do the vendor’s deletion timelines, including backups, match the contract?" },
+  subprocessors: { title: "Subprocessor notice", question: "Who handles the data, and did the vendor give customers time to object?" },
+  audit: { title: "Customer audit rights", question: "When can customers audit the vendor, and can they get an independent report?" },
+  access: { title: "Privileged access", question: "Which admin accounts require MFA and regular access reviews?" },
+  resilience: { title: "Disaster recovery", question: "Did a recent test show the vendor can meet its recovery targets?" },
 } as const;
 
 export type CheckId = keyof typeof checks;

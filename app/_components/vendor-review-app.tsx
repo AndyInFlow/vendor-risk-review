@@ -1,20 +1,24 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Check, ChevronRight, ClipboardCheck, FileText, Layers, ShieldCheck } from "lucide-react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { ArrowRight, ChevronRight, ClipboardCheck, FileText, FolderOpen, ListChecks, ShieldCheck } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { checks, roles, type ReviewRole } from "@/lib/vendor-review";
 import { documents, getExcerpt, sampleFindings, statuses, type Citation, type DocumentId } from "@/lib/vendor-sample";
 
 const sourceIds = Object.keys(documents) as DocumentId[];
 const dispositions = ["Pending review", "Request more evidence", "Escalate for review", "Record exception", "Approve"] as const;
+const statusColors = { conflict: "red", missing: "orange", limited: "blue" } as const;
 
 export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
   const [roleId, setRoleId] = useState<ReviewRole["id"]>("procurement");
   const [hasReport, setHasReport] = useState(false);
   const [decisions, setDecisions] = useState<Partial<Record<ReviewRole["id"], typeof dispositions[number]>>>({});
+  const [source, setSource] = useState<{ documentId: DocumentId; citation?: Citation }>();
   const role = roles.find((item) => item.id === roleId) ?? roles[0];
-  const reportRef = useRef<HTMLElement>(null);
+  const reportRef = useRef<HTMLHeadingElement>(null);
   const disposition = decisions[roleId] ?? dispositions[0];
 
   function openReport() {
@@ -26,30 +30,50 @@ export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
     <div className="vr-app">
       <header className="vr-bar">
         <div className="vr-shell vr-bar-inner">
-          <a className="vr-brand" href="/"><span className="vr-mark"><Layers size={17} /></span> Vendor Evidence Review</a>
-          <a className="vr-nav" href="#evidence">Evidence packet <ArrowDown size={13} /></a>
+          <a className="vr-brand" href="/">
+            <span className="vr-mark"><ShieldCheck size={19} aria-hidden="true" /></span>
+            Vendor Evidence Review
+          </a>
+          <nav className="vr-nav" aria-label="Review sections">
+            <a href="#checklist">Checklist</a>
+            <a href="#evidence">Evidence</a>
+            {hasReport && <a href="#findings">Findings</a>}
+            {liveReview && <a href="#local-review">Local review</a>}
+          </nav>
         </div>
       </header>
+
       <main className="vr-shell vr-main">
-        <section className="vr-hero">
-          <div className="vr-kicker"><ShieldCheck size={15} /> Third-party risk review</div>
-          <h1>Review a vendor’s<br className="vr-desktop-break" /> evidence packet.</h1>
-          <p>Compare contract commitments with operating evidence. See what conflicts, what’s missing, and what to ask for before onboarding.</p>
+        <section className="vr-case" aria-labelledby="case-title">
+          <div className="vr-case-content">
+            <div className="vr-case-label"><span /> Sample review</div>
+            <h1 id="case-title">Meridian Cloud</h1>
+            <p>Review a fictional cloud vendor before onboarding. Compare its contract terms with its security and privacy documentation.</p>
+          </div>
+          <div className="vr-case-art" aria-hidden="true">
+            <div />
+            <div />
+            <div />
+            <ShieldCheck size={54} strokeWidth={1.25} />
+          </div>
         </section>
 
         <div className="vr-workspace">
-          <section className="vr-panel vr-review" aria-labelledby="role-title">
-            <h2 id="role-title">Your review lens</h2>
+          <section className="vr-panel" id="checklist" aria-labelledby="role-title">
+            <header className="vr-panel-heading">
+              <span className="vr-panel-icon"><ListChecks size={19} aria-hidden="true" /></span>
+              <div><h2 id="role-title">Review checklist</h2><p>Choose a reviewer role.</p></div>
+            </header>
             <div className="vr-roles" role="group" aria-label="Reviewer role">
               {roles.map((item) => (
-                <button key={item.id} type="button" className="vr-role" aria-pressed={roleId === item.id} onClick={() => setRoleId(item.id)}>{item.label}</button>
+                <Button key={item.id} label={item.label} size="sm" variant="ghost" className="vr-role"
+                  aria-pressed={roleId === item.id} onClick={() => setRoleId(item.id)} />
               ))}
             </div>
-            <p className="vr-role-description">{role.description}</p>
-            <ul className="vr-checks">
+            <ul className="vr-checks" aria-label={`${role.label} checks`}>
               {role.checks.map((id) => (
                 <li key={id}>
-                  <span className="vr-check-icon"><Check size={14} /></span>
+                  <span className="vr-check-icon" aria-hidden="true" />
                   <div><strong>{checks[id].title}</strong><p>{checks[id].question}</p></div>
                 </li>
               ))}
@@ -57,32 +81,37 @@ export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
           </section>
 
           <section className="vr-panel vr-packet" id="evidence" aria-labelledby="packet-title">
-            <div className="vr-packet-heading">
-              <div><h2 id="packet-title">Meridian Cloud</h2><p>Fictional vendor · 3 source documents</p></div>
-              <span className="vr-sample-label">Sample packet</span>
-            </div>
+            <header className="vr-panel-heading">
+              <span className="vr-panel-icon"><FolderOpen size={19} aria-hidden="true" /></span>
+              <div><h2 id="packet-title">Evidence packet</h2><p>{sourceIds.length} sample documents</p></div>
+            </header>
             <ul className="vr-documents">
               {sourceIds.map((id) => (
                 <li key={id}>
-                  <SourceDialog documentId={id} trigger={(
-                    <button className="vr-document" type="button">
-                      <span className="vr-file-icon"><FileText size={17} /></span>
-                      <span><strong>{documents[id].name}</strong><small>{documents[id].version}</small></span>
-                      <ChevronRight size={16} className="vr-chevron" />
-                    </button>
-                  )} />
+                  <button className="vr-document" type="button" aria-haspopup="dialog" onClick={() => setSource({ documentId: id })}>
+                    <FileText size={18} aria-hidden="true" />
+                    <span><strong>{documents[id].name}</strong><small>{documents[id].version}</small></span>
+                    <ChevronRight size={16} className="vr-chevron" aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>
-            <button className="vr-primary" type="button" onClick={openReport}>{hasReport ? "Go to sample review" : "Open sample review"}<ArrowRight size={17} /></button>
-            <p className="vr-caption">Prewritten findings from the sample documents.</p>
+            <div className="vr-packet-action">
+              <Button variant="primary" size="lg" className="vr-primary" onClick={openReport}
+                label={hasReport ? "Go to findings" : "View sample findings"}
+                endContent={<ArrowRight size={16} aria-hidden="true" />} />
+              <p className="vr-caption">Findings are prewritten for this demo.</p>
+            </div>
           </section>
         </div>
 
         {hasReport && (
-          <section ref={reportRef} tabIndex={-1} className="vr-report" aria-labelledby="report-title">
+          <section className="vr-report" id="findings" aria-labelledby="report-title">
             <div className="vr-report-header">
-              <div><p className="vr-kicker">Prewritten sample · {role.label}</p><h2 id="report-title">Meridian Cloud findings</h2></div>
+              <div>
+                <p className="vr-caption">{role.label}</p>
+                <h2 id="report-title" ref={reportRef} tabIndex={-1}>Sample findings</h2>
+              </div>
               <div className="vr-metrics" aria-label="Finding totals">
                 {Object.entries(statuses).map(([status, copy]) => {
                   const count = role.checks.filter((id) => sampleFindings[id].status === status).length;
@@ -95,17 +124,19 @@ export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
                 const item = sampleFindings[id];
                 return (
                   <article key={id} className="vr-panel vr-finding">
-                    <header><h3>{checks[id].title}</h3><span data-status={item.status} className="vr-finding-status">{statuses[item.status].label}</span></header>
+                    <header><h3>{checks[id].title}</h3><Badge variant={statusColors[item.status]} label={statuses[item.status].label} /></header>
                     <p className="vr-finding-summary">{item.finding}</p>
                     <dl className="vr-finding-details">
-                      <div><dt>Evidence gap</dt><dd>{item.gap}</dd></div>
-                      <div><dt>Follow-up · {item.owner}</dt><dd>{item.followUp}</dd></div>
+                      <div><dt>What’s missing</dt><dd>{item.gap}</dd></div>
+                      <div><dt>Follow up · {item.owner}</dt><dd>{item.followUp}</dd></div>
                     </dl>
                     <div className="vr-citations">
                       {item.citations.map((citation) => (
-                        <SourceDialog key={`${citation.document}-${citation.excerpt}`} documentId={citation.document} citation={citation} trigger={(
-                          <button className="vr-citation" type="button"><FileText size={14} />{documents[citation.document].format} · {getExcerpt(citation).section}<ChevronRight size={13} /></button>
-                        )} />
+                        <Button key={`${citation.document}-${citation.excerpt}`} type="button" variant="secondary" size="sm"
+                          className="vr-citation" aria-haspopup="dialog"
+                          icon={<FileText size={14} aria-hidden="true" />}
+                          label={`${documents[citation.document].format} · ${getExcerpt(citation).section}`}
+                          onClick={() => setSource({ documentId: citation.document, citation })} />
                       ))}
                     </div>
                   </article>
@@ -113,11 +144,11 @@ export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
               })}
             </div>
             <div className="vr-panel vr-disposition">
-              <div className="vr-file-icon"><ClipboardCheck size={20} /></div>
-              <div><label htmlFor="disposition">Human disposition</label><p>Record this review’s outcome. The choice lasts until you reload the page.</p></div>
+              <span className="vr-panel-icon"><ClipboardCheck size={19} aria-hidden="true" /></span>
+              <div><label htmlFor="disposition">Decision</label><p>Your choice resets when you reload the page.</p></div>
               <select id="disposition" value={disposition} onChange={(event) => {
                 const decision = dispositions.find((value) => value === event.target.value);
-                if (decision) setDecisions({ ...decisions, [roleId]: decision });
+                if (decision) setDecisions((current) => ({ ...current, [roleId]: decision }));
               }}>
                 {dispositions.map((value) => <option key={value}>{value}</option>)}
               </select>
@@ -128,31 +159,37 @@ export function VendorReviewApp({ liveReview }: { liveReview?: ReactNode }) {
         {liveReview}
       </main>
       <footer className="vr-shell vr-footer">
-        <span>Vendor Evidence Review</span>
-        <a href="https://github.com/Nainish-Rai/contract-review-agent" target="_blank" rel="noreferrer">Adapted from Nainish Rai’s Contract Review Agent · MIT</a>
+        <a href="https://github.com/Nainish-Rai/contract-review-agent" target="_blank" rel="noreferrer">Based on Nainish Rai’s Contract Review Agent</a>
+        <a href="https://github.com/meta/astryx" target="_blank" rel="noreferrer">Design system by Astryx</a>
       </footer>
+
+      <SourceDialog source={source} close={() => setSource(undefined)} />
     </div>
   );
 }
 
-function SourceDialog({ documentId, citation, trigger }: { documentId: DocumentId; citation?: Citation; trigger: ReactNode }) {
-  const document = documents[documentId];
-  const excerpts = citation ? [getExcerpt(citation)] : Object.values(document.excerpts);
+function SourceDialog({ source, close }: {
+  source?: { documentId: DocumentId; citation?: Citation };
+  close: () => void;
+}) {
+  const document = source ? documents[source.documentId] : undefined;
+  const excerpts = source?.citation ? [getExcerpt(source.citation)] : Object.values(document?.excerpts ?? {});
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="vr-source-dialog">
-        <DialogHeader>
-          <DialogTitle>{document.name}</DialogTitle>
-          <DialogDescription>Meridian Cloud · {document.version} · Fictional source</DialogDescription>
-        </DialogHeader>
-        {excerpts.map((excerpt) => (
-          <figure key={excerpt.section}>
-            <figcaption>{excerpt.section}</figcaption>
-            <blockquote>{excerpt.text}</blockquote>
-          </figure>
-        ))}
-      </DialogContent>
+    <Dialog isOpen={Boolean(document)} onOpenChange={close} className="vr-source-dialog" width={580}>
+      {document && (
+        <>
+          <DialogHeader title={document.name} subtitle={document.version} onOpenChange={close} />
+          <div className="vr-source-excerpts">
+            {excerpts.map((excerpt) => (
+              <figure key={excerpt.section}>
+                <figcaption>{excerpt.section}</figcaption>
+                <blockquote>{excerpt.text}</blockquote>
+              </figure>
+            ))}
+          </div>
+        </>
+      )}
     </Dialog>
   );
 }

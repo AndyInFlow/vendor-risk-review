@@ -5,7 +5,7 @@ import { maxFiles, maxUploadBytes, maxUploadLabel } from "@/lib/vendor-review";
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<Response> {
-  if (!isLiveReviewEnabled()) return problem("Live uploads are available in local operator mode.", 403);
+  if (!isLiveReviewEnabled()) return problem("File uploads are available only in local mode.", 403);
   if (!request.headers.get("content-type")?.startsWith("multipart/form-data;")) {
     return problem("Send evidence files using multipart form data.", 400);
   }
@@ -19,7 +19,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     form = await request.formData();
   } catch {
-    return problem("The evidence packet could not be read. Select the files again.", 400);
+    return problem("Could not read the upload. Choose your files again.", 400);
   }
   const files = form.getAll("evidence").filter((item): item is File => item instanceof File);
   if (files.length < 1 || files.length > maxFiles) return problem(`Select 1 to ${maxFiles} evidence files.`, 400);
